@@ -121,6 +121,13 @@
                       placeholder="Ej. Mesa 02 · Lucía Fernández"
                       required
                     />
+                    <div class="chip-row" aria-label="Accesos rápidos de mesa">
+                      <button type="button" class="quick-chip" data-prefix="Mesa 01 · ">Mesa 01</button>
+                      <button type="button" class="quick-chip" data-prefix="Mesa 02 · ">Mesa 02</button>
+                      <button type="button" class="quick-chip" data-prefix="Mesa 04 · ">Mesa 04</button>
+                      <button type="button" class="quick-chip" data-prefix="Barra · ">Barra</button>
+                      <button type="button" class="quick-chip" data-prefix="Para llevar · ">Para llevar</button>
+                    </div>
                   </div>
 
                   <div class="form-group">
@@ -144,16 +151,24 @@
                 <div class="form-grid-2">
                   <div class="form-group">
                     <label for="order-quantity">Cantidad</label>
-                    <input
-                      id="order-quantity"
-                      name="quantity"
-                      type="number"
-                      min="1"
-                      step="1"
-                      value="1"
-                      class="form-control"
-                      required
-                    />
+                    <div class="qty-stepper">
+                      <button type="button" id="qty-dec-btn" class="qty-btn" aria-label="Disminuir cantidad">
+                        &minus;
+                      </button>
+                      <input
+                        id="order-quantity"
+                        name="quantity"
+                        type="number"
+                        min="1"
+                        step="1"
+                        value="1"
+                        class="form-control"
+                        required
+                      />
+                      <button type="button" id="qty-inc-btn" class="qty-btn" aria-label="Aumentar cantidad">
+                        +
+                      </button>
+                    </div>
                   </div>
 
                   <div class="form-group">
@@ -220,6 +235,8 @@
                 <span>Total a cobrar</span>
                 <strong id="sum-total">Bs. 0.00</strong>
               </div>
+
+              <div id="sum-stock-alert" class="summary-alert" role="status"></div>
             </aside>
           </div>
         </main>
@@ -238,7 +255,9 @@
       const customerInput = document.getElementById('order-customer');
       const paymentSelect = document.getElementById('order-payment');
       const statusSelect = document.getElementById('order-status');
+      const notesInput = document.getElementById('order-notes');
       const errorBox = document.getElementById('order-form-error');
+      const stockAlert = document.getElementById('sum-stock-alert');
 
       // Cargar productos dinámicamente
       productSelect.innerHTML = products
@@ -257,6 +276,26 @@
         productSelect.value = requestedSku;
       }
 
+      document.querySelectorAll('.quick-chip').forEach((chip) => {
+        chip.addEventListener('click', () => {
+          const prefix = chip.dataset.prefix;
+          const current = customerInput.value.trim();
+          const cleaned = current.replace(/^(Mesa \d+|Barra|Para llevar)\s*·\s*/i, '');
+          customerInput.value = `${prefix}${cleaned}`;
+          customerInput.focus();
+        });
+      });
+
+      document.getElementById('qty-dec-btn').addEventListener('click', () => {
+        qtyInput.value = Math.max(1, (Number(qtyInput.value) || 1) - 1);
+        updateOrderSummary();
+      });
+
+      document.getElementById('qty-inc-btn').addEventListener('click', () => {
+        qtyInput.value = Math.max(1, (Number(qtyInput.value) || 1) + 1);
+        updateOrderSummary();
+      });
+
       function updateOrderSummary() {
         const selected = products.find((p) => p.id === productSelect.value) || products[0];
         if (!selected) return;
@@ -272,6 +311,13 @@
         document.getElementById('sum-unit-price').textContent = formatCurrency(selected.price);
         document.getElementById('sum-qty').textContent = `${qty} uds.`;
         document.getElementById('sum-total').textContent = formatCurrency(total);
+
+        if (qty > Number(selected.stock)) {
+          stockAlert.textContent = `Atención: solicitas ${qty} uds., pero solo hay ${selected.stock} disponibles.`;
+          stockAlert.classList.add('show');
+        } else {
+          stockAlert.classList.remove('show');
+        }
       }
 
       productSelect.addEventListener('change', updateOrderSummary);
@@ -285,6 +331,7 @@
         const customer = customerInput.value.trim();
         const selected = products.find((p) => p.id === productSelect.value);
         const qty = Number(qtyInput.value);
+        const notes = notesInput.value.trim();
 
         if (!customer) {
           errorBox.textContent = 'Ingresa el nombre del cliente o número de mesa.';
@@ -322,6 +369,7 @@
           total: Number(selected.price) * qty,
           paymentMethod: paymentSelect.value,
           status: statusSelect.value,
+          notes,
         };
 
         selected.stock = Number(selected.stock) - qty;
