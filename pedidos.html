@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Pedidos de Productos — Origen &amp; Tueste</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <a href="dashboard.html" class="brand-mark">
+            <div class="brand-icon">OT</div>
+            <div>
+              <span class="brand-name">Origen &amp; Tueste</span>
+              <span class="brand-tag">Gestión Barista</span>
+            </div>
+          </a>
+
+          <nav aria-label="Menú principal">
+            <div class="nav-section-label">Principal</div>
+            <ul class="nav-menu">
+              <li>
+                <a href="dashboard.html" class="nav-link" data-nav="dashboard">
+                  <span class="nav-icon">&#9635;</span>
+                  <span>Dashboard</span>
+                </a>
+              </li>
+            </ul>
+
+            <div class="nav-section-label" style="margin-top: 1.15rem">Catálogo e Inventario</div>
+            <ul class="nav-menu">
+              <li>
+                <a href="productos.html" class="nav-link" data-nav="productos">
+                  <span class="nav-icon">&#9749;</span>
+                  <span>Lista de Productos</span>
+                </a>
+              </li>
+              <li>
+                <a href="registrar-producto.html" class="nav-link" data-nav="registrar-producto">
+                  <span class="nav-icon">&#43;</span>
+                  <span>Registrar Producto</span>
+                </a>
+              </li>
+            </ul>
+
+            <div class="nav-section-label" style="margin-top: 1.15rem">Ventas y Pedidos</div>
+            <ul class="nav-menu">
+              <li>
+                <a href="pedidos.html" class="nav-link" data-nav="pedidos">
+                  <span class="nav-icon">&#9776;</span>
+                  <span>Pedidos de Productos</span>
+                </a>
+              </li>
+              <li>
+                <a href="registrar-pedido.html" class="nav-link" data-nav="registrar-pedido">
+                  <span class="nav-icon">&#9998;</span>
+                  <span>Registrar Pedido</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="user-badge">
+            <div class="user-avatar" id="session-user-avatar">GV</div>
+            <div class="user-info">
+              <strong id="session-user-name">Gustavo Veizaga</strong>
+              <span id="session-user-role">Head Barista · Turno Mañana</span>
+            </div>
+          </div>
+          <div class="sidebar-actions">
+            <button type="button" id="reset-demo-btn" class="btn-ghost-dark">Restablecer</button>
+            <button type="button" id="logout-btn" class="btn-ghost-dark">Cerrar sesión</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-title">
+            <h1>Registro de Pedidos y Ventas</h1>
+            <p>Historial de ventas enlazado directamente a los productos del catálogo.</p>
+          </div>
+          <div class="topbar-actions">
+            <a href="productos.html" class="btn btn-secondary">Ver Catálogo</a>
+            <a href="registrar-pedido.html" class="btn btn-primary">+ Registrar Pedido</a>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <section class="kpi-grid" style="grid-template-columns: repeat(3, 1fr)">
+            <article class="kpi-card">
+              <div class="kpi-label">Pedidos Totales</div>
+              <div class="kpi-value" id="orders-count">0</div>
+              <div class="kpi-meta">Órdenes registradas en sistema</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Unidades Despachadas</div>
+              <div class="kpi-value" id="orders-units">0</div>
+              <div class="kpi-meta">Ítems vendidos del menú</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Total Facturado</div>
+              <div class="kpi-value" id="orders-revenue">Bs. 0.00</div>
+              <div class="kpi-meta">Ingresos acumulados por ventas</div>
+            </article>
+          </section>
+
+          <section class="card">
+            <div class="toolbar" style="margin-bottom: 1.25rem">
+              <div class="filter-pills" id="status-filters" role="group" aria-label="Filtrar por estado">
+                <button type="button" class="pill-btn active" data-status="Todos">Todos</button>
+                <button type="button" class="pill-btn" data-status="En barra">En barra</button>
+                <button type="button" class="pill-btn" data-status="Preparado">Preparado</button>
+                <button type="button" class="pill-btn" data-status="Entregado">Entregado</button>
+              </div>
+
+              <div class="search-box">
+                <input
+                  type="search"
+                  id="order-search"
+                  class="form-control"
+                  placeholder="Buscar por pedido, cliente o producto..."
+                  aria-label="Buscar pedido"
+                />
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>ID Pedido</th>
+                    <th>Fecha y Hora</th>
+                    <th>Cliente / Mesa</th>
+                    <th>Producto Enlazado (SKU)</th>
+                    <th>Cant.</th>
+                    <th>P. Unit.</th>
+                    <th>Total</th>
+                    <th>Pago</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="orders-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+      initAppShell('pedidos');
+
+      let orders = getOrders();
+      const products = getProducts();
+      const productMap = new Map(products.map((p) => [p.id, p]));
+
+      let activeStatus = 'Todos';
+      let searchTerm = '';
+
+      function updateSummary() {
+        const totalUnits = orders.reduce((acc, o) => acc + Number(o.quantity || 0), 0);
+        const totalRev = orders.reduce((acc, o) => acc + Number(o.total || 0), 0);
+
+        document.getElementById('orders-count').textContent = orders.length;
+        document.getElementById('orders-units').textContent = `${totalUnits} uds.`;
+        document.getElementById('orders-revenue').textContent = formatCurrency(totalRev);
+      }
+
+      function renderOrders() {
+        const tbody = document.getElementById('orders-table-body');
+        const filtered = orders.filter((order) => {
+          const matchesStatus = activeStatus === 'Todos' || order.status === activeStatus;
+          const haystack =
+            `${order.orderId} ${order.customer} ${order.productName} ${order.productId}`.toLowerCase();
+          const matchesSearch = haystack.includes(searchTerm.trim().toLowerCase());
+          return matchesStatus && matchesSearch;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="10" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                No existen pedidos que coincidan con el filtro seleccionado.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map((order) => {
+            const linkedProd = productMap.get(order.productId);
+            const categoryTag = linkedProd ? linkedProd.category : 'Catálogo';
+            const badgeCls = getOrderStatusBadge(order.status);
+            const actionBtn =
+              order.status !== 'Entregado'
+                ? `<button type="button" class="btn btn-secondary btn-sm deliver-btn" data-id="${escapeHtml(
+                    order.orderId
+                  )}">Entregar</button>`
+                : `<span class="card-subtitle">Completado</span>`;
+
+            return `
+              <tr>
+                <td><span class="sku-code">${escapeHtml(order.orderId)}</span></td>
+                <td>${escapeHtml(order.date)}</td>
+                <td><strong>${escapeHtml(order.customer)}</strong></td>
+                <td>
+                  <strong>${escapeHtml(order.productName)}</strong><br />
+                  <span class="sku-code">${escapeHtml(order.productId)}</span>
+                  <span class="card-subtitle"> · ${escapeHtml(categoryTag)}</span>
+                </td>
+                <td>${order.quantity}</td>
+                <td>${formatCurrency(order.unitPrice)}</td>
+                <td><strong>${formatCurrency(order.total)}</strong></td>
+                <td>${escapeHtml(order.paymentMethod)}</td>
+                <td><span class="badge ${badgeCls}">${escapeHtml(order.status)}</span></td>
+                <td>${actionBtn}</td>
+              </tr>
+            `;
+          })
+          .join('');
+
+        document.querySelectorAll('.deliver-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const id = btn.dataset.id;
+            orders = orders.map((o) => (o.orderId === id ? { ...o, status: 'Entregado' } : o));
+            saveOrders(orders);
+            renderOrders();
+            showToast(`Pedido ${id} marcado como Entregado.`);
+          });
+        });
+      }
+
+      document.querySelectorAll('#status-filters .pill-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document
+            .querySelectorAll('#status-filters .pill-btn')
+            .forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeStatus = btn.dataset.status;
+          renderOrders();
+        });
+      });
+
+      document.getElementById('order-search').addEventListener('input', (event) => {
+        searchTerm = event.target.value;
+        renderOrders();
+      });
+
+      updateSummary();
+      renderOrders();
+    </script>
+  </body>
+</html>

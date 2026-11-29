@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Registrar Pedido — Origen &amp; Tueste</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <a href="dashboard.html" class="brand-mark">
+            <div class="brand-icon">OT</div>
+            <div>
+              <span class="brand-name">Origen &amp; Tueste</span>
+              <span class="brand-tag">Gestión Barista</span>
+            </div>
+          </a>
+
+          <nav aria-label="Menú principal">
+            <div class="nav-section-label">Principal</div>
+            <ul class="nav-menu">
+              <li>
+                <a href="dashboard.html" class="nav-link" data-nav="dashboard">
+                  <span class="nav-icon">&#9635;</span>
+                  <span>Dashboard</span>
+                </a>
+              </li>
+            </ul>
+
+            <div class="nav-section-label" style="margin-top: 1.15rem">Catálogo e Inventario</div>
+            <ul class="nav-menu">
+              <li>
+                <a href="productos.html" class="nav-link" data-nav="productos">
+                  <span class="nav-icon">&#9749;</span>
+                  <span>Lista de Productos</span>
+                </a>
+              </li>
+              <li>
+                <a href="registrar-producto.html" class="nav-link" data-nav="registrar-producto">
+                  <span class="nav-icon">&#43;</span>
+                  <span>Registrar Producto</span>
+                </a>
+              </li>
+            </ul>
+
+            <div class="nav-section-label" style="margin-top: 1.15rem">Ventas y Pedidos</div>
+            <ul class="nav-menu">
+              <li>
+                <a href="pedidos.html" class="nav-link" data-nav="pedidos">
+                  <span class="nav-icon">&#9776;</span>
+                  <span>Pedidos de Productos</span>
+                </a>
+              </li>
+              <li>
+                <a href="registrar-pedido.html" class="nav-link" data-nav="registrar-pedido">
+                  <span class="nav-icon">&#9998;</span>
+                  <span>Registrar Pedido</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="user-badge">
+            <div class="user-avatar" id="session-user-avatar">GV</div>
+            <div class="user-info">
+              <strong id="session-user-name">Gustavo Veizaga</strong>
+              <span id="session-user-role">Head Barista · Turno Mañana</span>
+            </div>
+          </div>
+          <div class="sidebar-actions">
+            <button type="button" id="reset-demo-btn" class="btn-ghost-dark">Restablecer</button>
+            <button type="button" id="logout-btn" class="btn-ghost-dark">Cerrar sesión</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-title">
+            <h1>Registrar Pedido / Venta</h1>
+            <p>Enlaza una nueva venta a un producto del catálogo y descuenta stock automáticamente.</p>
+          </div>
+          <div class="topbar-actions">
+            <a href="pedidos.html" class="btn btn-secondary">&larr; Ver Pedidos</a>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <div class="form-layout">
+            <section class="card">
+              <div class="card-header">
+                <div>
+                  <h2 class="card-title">Detalle de la Orden</h2>
+                  <p class="card-subtitle">
+                    Selecciona el producto disponible y confirma el método de pago.
+                  </p>
+                </div>
+              </div>
+
+              <div id="order-form-error" class="alert alert-error" role="alert"></div>
+
+              <form id="order-form" novalidate>
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="order-customer">Cliente / Mesa</label>
+                    <input
+                      id="order-customer"
+                      name="customer"
+                      type="text"
+                      class="form-control"
+                      placeholder="Ej. Mesa 02 · Lucía Fernández"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="order-payment">Método de Pago</label>
+                    <select id="order-payment" name="payment" class="form-control">
+                      <option value="QR Bancario">QR Bancario</option>
+                      <option value="Tarjeta">Tarjeta</option>
+                      <option value="Efectivo">Efectivo</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="order-product">Producto Vinculado (desde Catálogo)</label>
+                  <select id="order-product" name="productId" class="form-control" required></select>
+                  <span class="form-hint">
+                    Solo se muestran productos registrados en la Lista de Productos.
+                  </span>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="form-group">
+                    <label for="order-quantity">Cantidad</label>
+                    <input
+                      id="order-quantity"
+                      name="quantity"
+                      type="number"
+                      min="1"
+                      step="1"
+                      value="1"
+                      class="form-control"
+                      required
+                    />
+                  </div>
+
+                  <div class="form-group">
+                    <label for="order-status">Estado de Preparación</label>
+                    <select id="order-status" name="status" class="form-control">
+                      <option value="En barra">En barra</option>
+                      <option value="Preparado">Preparado</option>
+                      <option value="Entregado">Entregado</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="order-notes">Notas para el Barista (opcional)</label>
+                  <textarea
+                    id="order-notes"
+                    name="notes"
+                    class="form-control"
+                    placeholder="Ej. Sin azúcar, leche vegetal o molienda fina para V60"
+                  ></textarea>
+                </div>
+
+                <div style="display: flex; gap: 0.75rem; margin-top: 0.5rem; flex-wrap: wrap">
+                  <button type="submit" class="btn btn-primary">
+                    Confirmar Pedido y Actualizar Stock
+                  </button>
+                  <a href="pedidos.html" class="btn btn-secondary">Cancelar</a>
+                </div>
+              </form>
+            </section>
+
+            <aside class="preview-card" aria-label="Resumen de cobro">
+              <div class="preview-label">Resumen de Venta Enlazada</div>
+              <span
+                class="sku-code"
+                id="sum-sku"
+                style="background: rgba(255, 255, 255, 0.14); color: #fff"
+              >
+                CAF-001
+              </span>
+              <h3 id="sum-product-name">Selecciona un producto</h3>
+              <p class="preview-desc" id="sum-product-origin">
+                Detalle del producto seleccionado desde la tabla de productos.
+              </p>
+
+              <div class="summary-row">
+                <span>Categoría</span>
+                <strong id="sum-category">-</strong>
+              </div>
+              <div class="summary-row">
+                <span>Stock disponible</span>
+                <strong id="sum-stock">0 uds.</strong>
+              </div>
+              <div class="summary-row">
+                <span>Precio unitario</span>
+                <strong id="sum-unit-price">Bs. 0.00</strong>
+              </div>
+              <div class="summary-row">
+                <span>Cantidad</span>
+                <strong id="sum-qty">1</strong>
+              </div>
+
+              <div class="summary-total">
+                <span>Total a cobrar</span>
+                <strong id="sum-total">Bs. 0.00</strong>
+              </div>
+            </aside>
+          </div>
+        </main>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+      initAppShell('registrar-pedido');
+
+      const products = getProducts();
+      const orders = getOrders();
+
+      const productSelect = document.getElementById('order-product');
+      const qtyInput = document.getElementById('order-quantity');
+      const customerInput = document.getElementById('order-customer');
+      const paymentSelect = document.getElementById('order-payment');
+      const statusSelect = document.getElementById('order-status');
+      const errorBox = document.getElementById('order-form-error');
+
+      // Cargar productos dinámicamente
+      productSelect.innerHTML = products
+        .map((p) => {
+          const disabledLabel = Number(p.stock) <= 0 ? ' [AGOTADO]' : ` (${p.stock} uds. disp.)`;
+          return `<option value="${escapeHtml(p.id)}" ${Number(p.stock) <= 0 ? 'disabled' : ''}>[${escapeHtml(
+            p.id
+          )}] ${escapeHtml(p.name)} — ${formatCurrency(p.price)}${disabledLabel}</option>`;
+        })
+        .join('');
+
+      // Preseleccionar si viene ?sku=... desde productos.html
+      const params = new URLSearchParams(window.location.search);
+      const requestedSku = params.get('sku');
+      if (requestedSku && products.some((p) => p.id === requestedSku && Number(p.stock) > 0)) {
+        productSelect.value = requestedSku;
+      }
+
+      function updateOrderSummary() {
+        const selected = products.find((p) => p.id === productSelect.value) || products[0];
+        if (!selected) return;
+
+        const qty = Math.max(1, Number(qtyInput.value) || 1);
+        const total = Number(selected.price) * qty;
+
+        document.getElementById('sum-sku').textContent = selected.id;
+        document.getElementById('sum-product-name').textContent = selected.name;
+        document.getElementById('sum-product-origin').textContent = selected.origin;
+        document.getElementById('sum-category').textContent = selected.category;
+        document.getElementById('sum-stock').textContent = `${selected.stock} uds.`;
+        document.getElementById('sum-unit-price').textContent = formatCurrency(selected.price);
+        document.getElementById('sum-qty').textContent = `${qty} uds.`;
+        document.getElementById('sum-total').textContent = formatCurrency(total);
+      }
+
+      productSelect.addEventListener('change', updateOrderSummary);
+      qtyInput.addEventListener('input', updateOrderSummary);
+      updateOrderSummary();
+
+      document.getElementById('order-form').addEventListener('submit', (event) => {
+        event.preventDefault();
+        errorBox.classList.remove('show');
+
+        const customer = customerInput.value.trim();
+        const selected = products.find((p) => p.id === productSelect.value);
+        const qty = Number(qtyInput.value);
+
+        if (!customer) {
+          errorBox.textContent = 'Ingresa el nombre del cliente o número de mesa.';
+          errorBox.classList.add('show');
+          return;
+        }
+
+        if (!selected) {
+          errorBox.textContent = 'Selecciona un producto válido del catálogo.';
+          errorBox.classList.add('show');
+          return;
+        }
+
+        if (!(qty >= 1) || !Number.isInteger(qty)) {
+          errorBox.textContent = 'La cantidad debe ser un número entero mayor o igual a 1.';
+          errorBox.classList.add('show');
+          return;
+        }
+
+        if (qty > Number(selected.stock)) {
+          errorBox.textContent = `Stock insuficiente para "${selected.name}". Disponible: ${selected.stock} unidades.`;
+          errorBox.classList.add('show');
+          return;
+        }
+
+        const nextOrderNumber = 1041 + orders.length;
+        const newOrder = {
+          orderId: `PED-${nextOrderNumber}`,
+          date: formatNow(),
+          customer,
+          productId: selected.id,
+          productName: selected.name,
+          quantity: qty,
+          unitPrice: Number(selected.price),
+          total: Number(selected.price) * qty,
+          paymentMethod: paymentSelect.value,
+          status: statusSelect.value,
+        };
+
+        selected.stock = Number(selected.stock) - qty;
+        orders.unshift(newOrder);
+
+        saveProducts(products);
+        saveOrders(orders);
+
+        setFlashMessage(
+          `Pedido ${newOrder.orderId} registrado (${selected.name} x${qty}) y stock actualizado.`
+        );
+        window.location.href = 'pedidos.html';
+      });
+    </script>
+  </body>
+</html>
