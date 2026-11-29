@@ -139,16 +139,14 @@
               <table class="data-table">
                 <thead>
                   <tr>
-                    <th>ID Pedido</th>
-                    <th>Fecha y Hora</th>
+                    <th>Pedido y Fecha</th>
                     <th>Cliente / Mesa</th>
                     <th>Producto Enlazado (SKU)</th>
-                    <th>Cant.</th>
-                    <th>P. Unit.</th>
+                    <th>Detalle</th>
                     <th>Total</th>
                     <th>Pago</th>
                     <th>Estado</th>
-                    <th>Acción</th>
+                    <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="orders-table-body"></tbody>
@@ -156,6 +154,24 @@
             </div>
           </section>
         </main>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="receipt-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="receipt-title">
+      <div class="receipt-modal">
+        <div class="receipt-header">
+          <h3 id="receipt-title">Origen &amp; Tueste</h3>
+          <p class="card-subtitle">Comprobante Interno de Barra</p>
+        </div>
+        <div id="receipt-body"></div>
+        <div style="display: flex; gap: 0.6rem; margin-top: 1.25rem" class="no-print">
+          <button type="button" id="receipt-print-btn" class="btn btn-primary btn-sm" style="flex: 1">
+            Imprimir Ticket
+          </button>
+          <button type="button" id="receipt-close-btn" class="btn btn-secondary btn-sm" style="flex: 1">
+            Cerrar
+          </button>
+        </div>
       </div>
     </div>
 
@@ -169,6 +185,47 @@
 
       let activeStatus = 'Todos';
       let searchTerm = '';
+
+      const receiptBackdrop = document.getElementById('receipt-modal-backdrop');
+      const receiptBody = document.getElementById('receipt-body');
+
+      function openReceiptModal(order) {
+        receiptBody.innerHTML = `
+          <div class="receipt-row"><span>Pedido</span><strong class="sku-code">${escapeHtml(order.orderId)}</strong></div>
+          <div class="receipt-row"><span>Fecha</span><span>${escapeHtml(order.date)}</span></div>
+          <div class="receipt-row"><span>Cliente</span><strong>${escapeHtml(order.customer)}</strong></div>
+          <div class="receipt-divider"></div>
+          <div class="receipt-row"><span>Producto</span><strong>${escapeHtml(order.productName)}</strong></div>
+          <div class="receipt-row"><span>SKU</span><span>${escapeHtml(order.productId)}</span></div>
+          <div class="receipt-row"><span>Cantidad x P. Unit.</span><span>${order.quantity} x ${formatCurrency(order.unitPrice)}</span></div>
+          <div class="receipt-row"><span>Método de pago</span><span>${escapeHtml(order.paymentMethod)}</span></div>
+          <div class="receipt-row"><span>Estado</span><span>${escapeHtml(order.status)}</span></div>
+          ${
+            order.notes
+              ? `<div class="receipt-divider"></div><div class="receipt-row"><span>Notas</span><span>${escapeHtml(
+                  order.notes
+                )}</span></div>`
+              : ''
+          }
+          <div class="receipt-divider"></div>
+          <div class="receipt-total"><span>Total</span><span>${formatCurrency(order.total)}</span></div>
+        `;
+        receiptBackdrop.classList.add('open');
+      }
+
+      document.getElementById('receipt-close-btn').addEventListener('click', () => {
+        receiptBackdrop.classList.remove('open');
+      });
+
+      document.getElementById('receipt-print-btn').addEventListener('click', () => {
+        window.print();
+      });
+
+      receiptBackdrop.addEventListener('click', (event) => {
+        if (event.target === receiptBackdrop) {
+          receiptBackdrop.classList.remove('open');
+        }
+      });
 
       function updateSummary() {
         const totalUnits = orders.reduce((acc, o) => acc + Number(o.quantity || 0), 0);
@@ -184,7 +241,7 @@
         const filtered = orders.filter((order) => {
           const matchesStatus = activeStatus === 'Todos' || order.status === activeStatus;
           const haystack =
-            `${order.orderId} ${order.customer} ${order.productName} ${order.productId}`.toLowerCase();
+            `${order.orderId} ${order.customer} ${order.productName} ${order.productId} ${order.notes || ''}`.toLowerCase();
           const matchesSearch = haystack.includes(searchTerm.trim().toLowerCase());
           return matchesStatus && matchesSearch;
         });
@@ -192,7 +249,7 @@
         if (filtered.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="10" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">
                 No existen pedidos que coincidan con el filtro seleccionado.
               </td>
             </tr>
@@ -205,41 +262,61 @@
             const linkedProd = productMap.get(order.productId);
             const categoryTag = linkedProd ? linkedProd.category : 'Catálogo';
             const badgeCls = getOrderStatusBadge(order.status);
-            const actionBtn =
-              order.status !== 'Entregado'
-                ? `<button type="button" class="btn btn-secondary btn-sm deliver-btn" data-id="${escapeHtml(
-                    order.orderId
-                  )}">Entregar</button>`
-                : `<span class="card-subtitle">Completado</span>`;
+            const nextStatus = getNextOrderStatus(order.status);
+            const progressBtn = nextStatus
+              ? `<button type="button" class="btn btn-secondary btn-sm advance-btn" data-id="${escapeHtml(
+                  order.orderId
+                )}" data-next="${escapeHtml(nextStatus)}">${escapeHtml(nextStatus)}</button>`
+              : '';
+            const notesHtml = order.notes
+              ? `<br /><span class="order-notes">${escapeHtml(order.notes)}</span>`
+              : '';
 
             return `
               <tr>
-                <td><span class="sku-code">${escapeHtml(order.orderId)}</span></td>
-                <td>${escapeHtml(order.date)}</td>
+                <td>
+                  <span class="sku-code">${escapeHtml(order.orderId)}</span><br />
+                  <span class="card-subtitle">${escapeHtml(order.date)}</span>
+                </td>
                 <td><strong>${escapeHtml(order.customer)}</strong></td>
                 <td>
                   <strong>${escapeHtml(order.productName)}</strong><br />
                   <span class="sku-code">${escapeHtml(order.productId)}</span>
                   <span class="card-subtitle"> · ${escapeHtml(categoryTag)}</span>
+                  ${notesHtml}
                 </td>
-                <td>${order.quantity}</td>
-                <td>${formatCurrency(order.unitPrice)}</td>
+                <td>${order.quantity} x ${formatCurrency(order.unitPrice)}</td>
                 <td><strong>${formatCurrency(order.total)}</strong></td>
                 <td>${escapeHtml(order.paymentMethod)}</td>
                 <td><span class="badge ${badgeCls}">${escapeHtml(order.status)}</span></td>
-                <td>${actionBtn}</td>
+                <td>
+                  <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                    ${progressBtn}
+                    <button type="button" class="btn btn-secondary btn-sm ticket-btn" data-id="${escapeHtml(
+                      order.orderId
+                    )}">Ticket</button>
+                  </div>
+                </td>
               </tr>
             `;
           })
           .join('');
 
-        document.querySelectorAll('.deliver-btn').forEach((btn) => {
+        document.querySelectorAll('.advance-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             const id = btn.dataset.id;
-            orders = orders.map((o) => (o.orderId === id ? { ...o, status: 'Entregado' } : o));
+            const nextStatus = btn.dataset.next;
+            orders = orders.map((o) => (o.orderId === id ? { ...o, status: nextStatus } : o));
             saveOrders(orders);
             renderOrders();
-            showToast(`Pedido ${id} marcado como Entregado.`);
+            showToast(`Pedido ${id} actualizado a "${nextStatus}".`);
+          });
+        });
+
+        document.querySelectorAll('.ticket-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const targetOrder = orders.find((o) => o.orderId === btn.dataset.id);
+            if (targetOrder) openReceiptModal(targetOrder);
           });
         });
       }
