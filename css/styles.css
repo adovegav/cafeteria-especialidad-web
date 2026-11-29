@@ -962,3 +962,25 @@ textarea.form-control {
     grid-template-columns: 1fr;
   }
 }
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--accent-copper);
+  outline-offset: 2px;
+}
+
+@media print {
+  .sidebar,
+  .topbar-actions,
+  .toolbar,
+  .toast {
+    display: none !important;
+  }
+
+  .app-layout {
+    grid-template-columns: 1fr;
+  }
+}
