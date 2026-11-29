@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lista de Productos — Origen &amp; Tueste</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="app-layout">
+      <aside class="sidebar">
+        <div class="sidebar-top">
+          <a href="dashboard.html" class="brand-mark">
+            <div class="brand-icon">OT</div>
+            <div>
+              <span class="brand-name">Origen &amp; Tueste</span>
+              <span class="brand-tag">Gestión Barista</span>
+            </div>
+          </a>
+
+          <nav aria-label="Menú principal">
+            <div class="nav-section-label">Principal</div>
+            <ul class="nav-menu">
+              <li>
+                <a href="dashboard.html" class="nav-link" data-nav="dashboard">
+                  <span class="nav-icon">&#9635;</span>
+                  <span>Dashboard</span>
+                </a>
+              </li>
+            </ul>
+
+            <div class="nav-section-label" style="margin-top: 1.15rem">Catálogo e Inventario</div>
+            <ul class="nav-menu">
+              <li>
+                <a href="productos.html" class="nav-link" data-nav="productos">
+                  <span class="nav-icon">&#9749;</span>
+                  <span>Lista de Productos</span>
+                </a>
+              </li>
+              <li>
+                <a href="registrar-producto.html" class="nav-link" data-nav="registrar-producto">
+                  <span class="nav-icon">&#43;</span>
+                  <span>Registrar Producto</span>
+                </a>
+              </li>
+            </ul>
+
+            <div class="nav-section-label" style="margin-top: 1.15rem">Ventas y Pedidos</div>
+            <ul class="nav-menu">
+              <li>
+                <a href="pedidos.html" class="nav-link" data-nav="pedidos">
+                  <span class="nav-icon">&#9776;</span>
+                  <span>Pedidos de Productos</span>
+                </a>
+              </li>
+              <li>
+                <a href="registrar-pedido.html" class="nav-link" data-nav="registrar-pedido">
+                  <span class="nav-icon">&#9998;</span>
+                  <span>Registrar Pedido</span>
+                </a>
+              </li>
+            </ul>
+          </nav>
+        </div>
+
+        <div class="sidebar-footer">
+          <div class="user-badge">
+            <div class="user-avatar" id="session-user-avatar">GV</div>
+            <div class="user-info">
+              <strong id="session-user-name">Gustavo Veizaga</strong>
+              <span id="session-user-role">Head Barista · Turno Mañana</span>
+            </div>
+          </div>
+          <div class="sidebar-actions">
+            <button type="button" id="reset-demo-btn" class="btn-ghost-dark">Restablecer</button>
+            <button type="button" id="logout-btn" class="btn-ghost-dark">Cerrar sesión</button>
+          </div>
+        </div>
+      </aside>
+
+      <div class="main-area">
+        <header class="topbar">
+          <div class="topbar-title">
+            <h1>Catálogo de Productos</h1>
+            <p>Carta de bebidas de especialidad, métodos filtrados, pastelería y grano en bolsa.</p>
+          </div>
+          <div class="topbar-actions">
+            <a href="registrar-pedido.html" class="btn btn-secondary">Ir a Registrar Pedido</a>
+            <a href="registrar-producto.html" class="btn btn-primary">+ Nuevo Producto</a>
+          </div>
+        </header>
+
+        <main class="page-content">
+          <section class="kpi-grid" style="grid-template-columns: repeat(3, 1fr)">
+            <article class="kpi-card">
+              <div class="kpi-label">Ítems en Carta</div>
+              <div class="kpi-value" id="stat-total-items">0</div>
+              <div class="kpi-meta">Productos registrados actualmente</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Stock Disponible</div>
+              <div class="kpi-value" id="stat-total-units">0</div>
+              <div class="kpi-meta">Unidades acumuladas en barra</div>
+            </article>
+            <article class="kpi-card">
+              <div class="kpi-label">Valorización de Inventario</div>
+              <div class="kpi-value" id="stat-inventory-value">Bs. 0.00</div>
+              <div class="kpi-meta">Precio de carta por stock actual</div>
+            </article>
+          </section>
+
+          <section class="card">
+            <div class="toolbar" style="margin-bottom: 1.25rem">
+              <div class="filter-pills" id="category-filters" role="group" aria-label="Filtrar por categoría">
+                <button type="button" class="pill-btn active" data-category="Todos">Todos</button>
+                <button type="button" class="pill-btn" data-category="Espresso">Espresso</button>
+                <button type="button" class="pill-btn" data-category="Método Filtrado">
+                  Método Filtrado
+                </button>
+                <button type="button" class="pill-btn" data-category="Bebida Fría">Bebida Fría</button>
+                <button type="button" class="pill-btn" data-category="Pastelería">Pastelería</button>
+                <button type="button" class="pill-btn" data-category="Grano en Bolsa">
+                  Grano en Bolsa
+                </button>
+              </div>
+
+              <div class="search-box">
+                <input
+                  type="search"
+                  id="product-search"
+                  class="form-control"
+                  placeholder="Buscar por nombre, SKU u origen..."
+                  aria-label="Buscar producto"
+                />
+              </div>
+            </div>
+
+            <div class="table-wrapper">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>SKU</th>
+                    <th>Producto y Notas de Cata</th>
+                    <th>Categoría</th>
+                    <th>Precio</th>
+                    <th>Stock</th>
+                    <th>Estado</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="products-table-body"></tbody>
+              </table>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <script src="js/app.js"></script>
+    <script>
+      initAppShell('productos');
+
+      const allProducts = getProducts();
+      let activeCategory = 'Todos';
+      let searchTerm = '';
+
+      const totalUnits = allProducts.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+      const inventoryVal = allProducts.reduce(
+        (sum, p) => sum + Number(p.price || 0) * Number(p.stock || 0),
+        0
+      );
+
+      document.getElementById('stat-total-items').textContent = allProducts.length;
+      document.getElementById('stat-total-units').textContent = `${totalUnits} uds.`;
+      document.getElementById('stat-inventory-value').textContent = formatCurrency(inventoryVal);
+
+      const tableBody = document.getElementById('products-table-body');
+      const filterButtons = document.querySelectorAll('#category-filters .pill-btn');
+      const searchInput = document.getElementById('product-search');
+
+      function renderProducts() {
+        const filtered = allProducts.filter((product) => {
+          const matchesCat = activeCategory === 'Todos' || product.category === activeCategory;
+          const haystack = `${product.id} ${product.name} ${product.origin}`.toLowerCase();
+          const matchesSearch = haystack.includes(searchTerm.trim().toLowerCase());
+          return matchesCat && matchesSearch;
+        });
+
+        if (filtered.length === 0) {
+          tableBody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+                No se encontraron productos con los filtros actuales.
+              </td>
+            </tr>
+          `;
+          return;
+        }
+
+        tableBody.innerHTML = filtered
+          .map((product) => {
+            const badge = getStockBadge(product.stock);
+            const canSell = Number(product.stock) > 0;
+            const actionHtml = canSell
+              ? `<a href="registrar-pedido.html?sku=${encodeURIComponent(
+                  product.id
+                )}" class="btn btn-secondary btn-sm">Vender</a>`
+              : `<span class="card-subtitle">Sin stock</span>`;
+
+            return `
+              <tr>
+                <td><span class="sku-code">${escapeHtml(product.id)}</span></td>
+                <td>
+                  <strong>${escapeHtml(product.name)}</strong><br />
+                  <span class="card-subtitle">${escapeHtml(product.origin)}</span>
+                </td>
+                <td><span class="badge badge-neutral">${escapeHtml(product.category)}</span></td>
+                <td><strong>${formatCurrency(product.price)}</strong></td>
+                <td>${product.stock} uds.</td>
+                <td><span class="badge ${badge.cls}">${badge.label}</span></td>
+                <td>${actionHtml}</td>
+              </tr>
+            `;
+          })
+          .join('');
+      }
+
+      filterButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          filterButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          activeCategory = btn.dataset.category;
+          renderProducts();
+        });
+      });
+
+      searchInput.addEventListener('input', (event) => {
+        searchTerm = event.target.value;
+        renderProducts();
+      });
+
+      renderProducts();
+    </script>
+  </body>
+</html>
