@@ -176,96 +176,120 @@
     <script>
       initAppShell('dashboard');
 
-      const products = getProducts();
-      const orders = getOrders();
+      function renderDashboard() {
+        const products = getProducts();
+        const orders = getOrders();
 
-      const totalRevenue = orders.reduce((acc, item) => acc + Number(item.total || 0), 0);
-      const totalUnits = orders.reduce((acc, item) => acc + Number(item.quantity || 0), 0);
-      const categories = new Set(products.map((p) => p.category));
-      const lowStockProducts = products.filter((p) => Number(p.stock) <= 6);
+        const totalRevenue = orders.reduce((acc, item) => acc + Number(item.total || 0), 0);
+        const totalUnits = orders.reduce((acc, item) => acc + Number(item.quantity || 0), 0);
+        const categories = new Set(products.map((p) => p.category));
+        const lowStockProducts = products.filter((p) => Number(p.stock) <= 6);
 
-      document.getElementById('kpi-products').textContent = products.length;
-      document.getElementById('kpi-categories').textContent = `${categories.size} categorías activas`;
-      document.getElementById('kpi-orders').textContent = orders.length;
-      document.getElementById('kpi-units').textContent = `${totalUnits} unidades vendidas`;
-      document.getElementById('kpi-revenue').textContent = formatCurrency(totalRevenue);
-      document.getElementById('kpi-low-stock').textContent = lowStockProducts.length;
+        document.getElementById('kpi-products').textContent = products.length;
+        document.getElementById('kpi-categories').textContent = `${categories.size} categorías activas`;
+        document.getElementById('kpi-orders').textContent = orders.length;
+        document.getElementById('kpi-units').textContent = `${totalUnits} unidades vendidas`;
+        document.getElementById('kpi-revenue').textContent = formatCurrency(totalRevenue);
+        document.getElementById('kpi-low-stock').textContent = lowStockProducts.length;
 
-      // Gráfico CSS por categoría enlazando pedidos -> productos
-      const productById = new Map(products.map((p) => [p.id, p]));
-      const revenueByCat = {};
-      orders.forEach((order) => {
-        const prod = productById.get(order.productId);
-        const cat = prod ? prod.category : 'Otros';
-        revenueByCat[cat] = (revenueByCat[cat] || 0) + Number(order.total || 0);
-      });
+        // Gráfico CSS por categoría enlazando pedidos -> productos
+        const productById = new Map(products.map((p) => [p.id, p]));
+        const revenueByCat = {};
+        orders.forEach((order) => {
+          const prod = productById.get(order.productId);
+          const cat = prod ? prod.category : 'Otros';
+          revenueByCat[cat] = (revenueByCat[cat] || 0) + Number(order.total || 0);
+        });
 
-      const chartContainer = document.getElementById('category-chart');
-      const entries = Object.entries(revenueByCat).sort((a, b) => b[1] - a[1]);
-      const maxVal = Math.max(...entries.map((e) => e[1]), 1);
+        const chartContainer = document.getElementById('category-chart');
+        const entries = Object.entries(revenueByCat).sort((a, b) => b[1] - a[1]);
+        const maxVal = Math.max(...entries.map((e) => e[1]), 1);
 
-      chartContainer.innerHTML = entries
-        .map(([cat, amount]) => {
-          const pct = Math.round((amount / maxVal) * 100);
-          return `
-            <div>
-              <div class="chart-row-head">
-                <span>${escapeHtml(cat)}</span>
-                <span>${formatCurrency(amount)}</span>
-              </div>
-              <div class="chart-track">
-                <div class="chart-fill" style="width: ${pct}%"></div>
-              </div>
-            </div>
-          `;
-        })
-        .join('');
-
-      // Lista de alertas de inventario
-      const lowStockContainer = document.getElementById('low-stock-list');
-      if (lowStockProducts.length === 0) {
-        lowStockContainer.innerHTML =
-          '<p class="card-subtitle">Todo el inventario supera las 6 unidades disponibles.</p>';
-      } else {
-        lowStockContainer.innerHTML = lowStockProducts
-          .map((item) => {
-            const badge = getStockBadge(item.stock);
+        chartContainer.innerHTML = entries
+          .map(([cat, amount]) => {
+            const pct = Math.round((amount / maxVal) * 100);
+            const share = totalRevenue > 0 ? Math.round((amount / totalRevenue) * 100) : 0;
             return `
-              <div class="summary-row" style="border-color: var(--border-warm);">
-                <div>
-                  <strong>${escapeHtml(item.name)}</strong><br />
-                  <span class="sku-code">${escapeHtml(item.id)}</span>
+              <div>
+                <div class="chart-row-head">
+                  <span>${escapeHtml(cat)} <span class="card-subtitle">(${share}%)</span></span>
+                  <span>${formatCurrency(amount)}</span>
                 </div>
-                <div style="text-align: right;">
-                  <span class="badge ${badge.cls}">${item.stock} uds.</span>
+                <div class="chart-track">
+                  <div class="chart-fill" style="width: ${pct}%"></div>
                 </div>
               </div>
             `;
           })
           .join('');
+
+        // Lista de alertas de inventario con reposición rápida
+        const lowStockContainer = document.getElementById('low-stock-list');
+        if (lowStockProducts.length === 0) {
+          lowStockContainer.innerHTML =
+            '<p class="card-subtitle">Todo el inventario supera las 6 unidades disponibles.</p>';
+        } else {
+          lowStockContainer.innerHTML = lowStockProducts
+            .map((item) => {
+              const badge = getStockBadge(item.stock);
+              return `
+                <div class="summary-row" style="border-color: var(--border-warm); align-items: center;">
+                  <div>
+                    <strong>${escapeHtml(item.name)}</strong><br />
+                    <span class="sku-code">${escapeHtml(item.id)}</span>
+                    <span class="badge ${badge.cls}" style="margin-left: 0.35rem;">${item.stock} uds.</span>
+                  </div>
+                  <button
+                    type="button"
+                    class="btn btn-secondary btn-sm dash-restock-btn"
+                    data-sku="${escapeHtml(item.id)}"
+                  >
+                    +5 Stock
+                  </button>
+                </div>
+              `;
+            })
+            .join('');
+
+          document.querySelectorAll('.dash-restock-btn').forEach((btn) => {
+            btn.addEventListener('click', () => {
+              const updated = restockProduct(btn.dataset.sku, 5);
+              if (updated) {
+                showToast(`Stock de ${updated.name} repuesto a ${updated.stock} uds.`);
+                renderDashboard();
+              }
+            });
+          });
+        }
+
+        // Últimos 5 pedidos
+        const recentBody = document.getElementById('recent-orders-body');
+        recentBody.innerHTML = orders
+          .slice(0, 5)
+          .map((order) => {
+            const badgeCls = getOrderStatusBadge(order.status);
+            const noteLine = order.notes
+              ? `<br /><span class="order-notes">${escapeHtml(order.notes)}</span>`
+              : '';
+            return `
+              <tr>
+                <td><span class="sku-code">${escapeHtml(order.orderId)}</span></td>
+                <td>${escapeHtml(order.customer)}</td>
+                <td>
+                  <strong>${escapeHtml(order.productName)}</strong>
+                  <span class="sku-code">${escapeHtml(order.productId)}</span>
+                  ${noteLine}
+                </td>
+                <td>${order.quantity}</td>
+                <td><strong>${formatCurrency(order.total)}</strong></td>
+                <td><span class="badge ${badgeCls}">${escapeHtml(order.status)}</span></td>
+              </tr>
+            `;
+          })
+          .join('');
       }
 
-      // Últimos 5 pedidos
-      const recentBody = document.getElementById('recent-orders-body');
-      recentBody.innerHTML = orders
-        .slice(0, 5)
-        .map((order) => {
-          const badgeCls = getOrderStatusBadge(order.status);
-          return `
-            <tr>
-              <td><span class="sku-code">${escapeHtml(order.orderId)}</span></td>
-              <td>${escapeHtml(order.customer)}</td>
-              <td>
-                <strong>${escapeHtml(order.productName)}</strong>
-                <span class="sku-code">${escapeHtml(order.productId)}</span>
-              </td>
-              <td>${order.quantity}</td>
-              <td><strong>${formatCurrency(order.total)}</strong></td>
-              <td><span class="badge ${badgeCls}">${escapeHtml(order.status)}</span></td>
-            </tr>
-          `;
-        })
-        .join('');
+      renderDashboard();
     </script>
   </body>
 </html>

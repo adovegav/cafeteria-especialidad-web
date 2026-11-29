@@ -88,6 +88,7 @@ const DEFAULT_ORDERS = [
     total: 64.0,
     paymentMethod: 'QR Bancario',
     status: 'Entregado',
+    notes: 'Extracción en 2:45 min · Temperatura 92°C',
   },
   {
     orderId: 'PED-1042',
@@ -100,6 +101,7 @@ const DEFAULT_ORDERS = [
     total: 25.0,
     paymentMethod: 'Tarjeta',
     status: 'Entregado',
+    notes: 'Sin azúcar',
   },
   {
     orderId: 'PED-1043',
@@ -112,6 +114,7 @@ const DEFAULT_ORDERS = [
     total: 66.0,
     paymentMethod: 'Efectivo',
     status: 'Entregado',
+    notes: 'Calentar ligeramente antes de servir',
   },
   {
     orderId: 'PED-1044',
@@ -124,6 +127,7 @@ const DEFAULT_ORDERS = [
     total: 156.0,
     paymentMethod: 'QR Bancario',
     status: 'Preparado',
+    notes: 'Molienda media para V60',
   },
   {
     orderId: 'PED-1045',
@@ -136,6 +140,7 @@ const DEFAULT_ORDERS = [
     total: 48.0,
     paymentMethod: 'Tarjeta',
     status: 'En barra',
+    notes: 'Con hielo grande y piel de naranja',
   },
   {
     orderId: 'PED-1046',
@@ -148,6 +153,7 @@ const DEFAULT_ORDERS = [
     total: 36.0,
     paymentMethod: 'QR Bancario',
     status: 'En barra',
+    notes: 'Servir en jarra compartida para 2 tazas',
   },
 ];
 
@@ -248,6 +254,37 @@ function getOrderStatusBadge(status) {
   if (status === 'Entregado') return 'badge-success';
   if (status === 'Preparado') return 'badge-neutral';
   return 'badge-warning';
+}
+
+function getNextOrderStatus(status) {
+  if (status === 'En barra') return 'Preparado';
+  if (status === 'Preparado') return 'Entregado';
+  return null;
+}
+
+function getCategoryIcon(category) {
+  const icons = {
+    Espresso:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M17 8h1a4 4 0 1 1 0 8h-1"/><path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/><line x1="6" y1="2" x2="6" y2="4"/><line x1="10" y1="2" x2="10" y2="4"/><line x1="14" y1="2" x2="14" y2="4"/></svg>',
+    'Método Filtrado':
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16l-6 8v7l-4 2v-9L4 4Z"/><path d="M7 15h10"/></svg>',
+    'Bebida Fría':
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12l-1.5 14h-9L6 7Z"/><path d="M4 7h16"/><path d="m14 2-2 5"/></svg>',
+    Pastelería:
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 13.11 5.8 9.2a4 4 0 0 1 7.8-.2l.7 2.1"/><path d="M19.4 13.11 18.2 9.2a4 4 0 0 0-7.8-.2"/><path d="M3 16c0 2.2 4 4 9 4s9-1.8 9-4c0-1.6-2-3-4-3.5l-1 3.5H8l-1-3.5C5 13 3 14.4 3 16Z"/></svg>',
+    'Grano en Bolsa':
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6h12l1 14H5L6 6Z"/><path d="M8 6V4h8v2"/><ellipse cx="12" cy="13" rx="2.5" ry="3.5" transform="rotate(-25 12 13)"/></svg>',
+  };
+  return icons[category] || icons.Espresso;
+}
+
+function restockProduct(productId, delta = 5) {
+  const products = getProducts();
+  const target = products.find((p) => p.id === productId);
+  if (!target) return null;
+  target.stock = Number(target.stock || 0) + Number(delta);
+  saveProducts(products);
+  return target;
 }
 
 function showToast(message) {

@@ -130,18 +130,26 @@
                 </button>
               </div>
 
-              <div class="search-box">
-                <input
-                  type="search"
-                  id="product-search"
-                  class="form-control"
-                  placeholder="Buscar por nombre, SKU u origen..."
-                  aria-label="Buscar producto"
-                />
+              <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <div class="search-box">
+                  <input
+                    type="search"
+                    id="product-search"
+                    class="form-control"
+                    placeholder="Buscar por nombre, SKU u origen..."
+                    aria-label="Buscar producto"
+                  />
+                </div>
+                <div class="view-toggle" role="group" aria-label="Cambiar vista">
+                  <button type="button" class="view-toggle-btn active" data-view="table">
+                    Tabla
+                  </button>
+                  <button type="button" class="view-toggle-btn" data-view="cards">Tarjetas</button>
+                </div>
               </div>
             </div>
 
-            <div class="table-wrapper">
+            <div class="table-wrapper" id="products-table-view">
               <table class="data-table">
                 <thead>
                   <tr>
@@ -151,12 +159,14 @@
                     <th>Precio</th>
                     <th>Stock</th>
                     <th>Estado</th>
-                    <th>Acción</th>
+                    <th>Acciones</th>
                   </tr>
                 </thead>
                 <tbody id="products-table-body"></tbody>
               </table>
             </div>
+
+            <div class="product-cards-grid" id="products-cards-view" style="display: none"></div>
           </section>
         </main>
       </div>
@@ -166,23 +176,43 @@
     <script>
       initAppShell('productos');
 
-      const allProducts = getProducts();
+      let allProducts = getProducts();
       let activeCategory = 'Todos';
       let searchTerm = '';
+      let viewMode = 'table';
 
-      const totalUnits = allProducts.reduce((sum, p) => sum + Number(p.stock || 0), 0);
-      const inventoryVal = allProducts.reduce(
-        (sum, p) => sum + Number(p.price || 0) * Number(p.stock || 0),
-        0
-      );
-
-      document.getElementById('stat-total-items').textContent = allProducts.length;
-      document.getElementById('stat-total-units').textContent = `${totalUnits} uds.`;
-      document.getElementById('stat-inventory-value').textContent = formatCurrency(inventoryVal);
-
+      const tableView = document.getElementById('products-table-view');
+      const cardsView = document.getElementById('products-cards-view');
       const tableBody = document.getElementById('products-table-body');
       const filterButtons = document.querySelectorAll('#category-filters .pill-btn');
+      const viewToggleButtons = document.querySelectorAll('.view-toggle-btn');
       const searchInput = document.getElementById('product-search');
+
+      function updateProductStats() {
+        const totalUnits = allProducts.reduce((sum, p) => sum + Number(p.stock || 0), 0);
+        const inventoryVal = allProducts.reduce(
+          (sum, p) => sum + Number(p.price || 0) * Number(p.stock || 0),
+          0
+        );
+
+        document.getElementById('stat-total-items').textContent = allProducts.length;
+        document.getElementById('stat-total-units').textContent = `${totalUnits} uds.`;
+        document.getElementById('stat-inventory-value').textContent = formatCurrency(inventoryVal);
+      }
+
+      function bindRestockButtons() {
+        document.querySelectorAll('.restock-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const updated = restockProduct(btn.dataset.sku, 5);
+            if (updated) {
+              allProducts = getProducts();
+              updateProductStats();
+              renderProducts();
+              showToast(`+${5} uds. añadidas a ${updated.name} (Stock: ${updated.stock}).`);
+            }
+          });
+        });
+      }
 
       function renderProducts() {
         const filtered = allProducts.filter((product) => {
@@ -192,6 +222,9 @@
           return matchesCat && matchesSearch;
         });
 
+        tableView.style.display = viewMode === 'table' ? 'block' : 'none';
+        cardsView.style.display = viewMode === 'cards' ? 'grid' : 'none';
+
         if (filtered.length === 0) {
           tableBody.innerHTML = `
             <tr>
@@ -200,6 +233,8 @@
               </td>
             </tr>
           `;
+          cardsView.innerHTML =
+            '<p class="card-subtitle" style="grid-column: 1 / -1; text-align: center; padding: 1.5rem;">No se encontraron productos con los filtros actuales.</p>';
           return;
         }
 
@@ -207,28 +242,82 @@
           .map((product) => {
             const badge = getStockBadge(product.stock);
             const canSell = Number(product.stock) > 0;
-            const actionHtml = canSell
+            const sellHtml = canSell
               ? `<a href="registrar-pedido.html?sku=${encodeURIComponent(
                   product.id
-                )}" class="btn btn-secondary btn-sm">Vender</a>`
+                )}" class="btn btn-primary btn-sm">Vender</a>`
               : `<span class="card-subtitle">Sin stock</span>`;
 
             return `
               <tr>
                 <td><span class="sku-code">${escapeHtml(product.id)}</span></td>
                 <td>
-                  <strong>${escapeHtml(product.name)}</strong><br />
-                  <span class="card-subtitle">${escapeHtml(product.origin)}</span>
+                  <div style="display: flex; align-items: center; gap: 0.7rem;">
+                    <div class="cat-icon-box" aria-hidden="true">${getCategoryIcon(product.category)}</div>
+                    <div>
+                      <strong>${escapeHtml(product.name)}</strong><br />
+                      <span class="card-subtitle">${escapeHtml(product.origin)}</span>
+                    </div>
+                  </div>
                 </td>
                 <td><span class="badge badge-neutral">${escapeHtml(product.category)}</span></td>
                 <td><strong>${formatCurrency(product.price)}</strong></td>
                 <td>${product.stock} uds.</td>
                 <td><span class="badge ${badge.cls}">${badge.label}</span></td>
-                <td>${actionHtml}</td>
+                <td>
+                  <div style="display: flex; gap: 0.4rem; flex-wrap: wrap;">
+                    ${sellHtml}
+                    <button type="button" class="btn btn-secondary btn-sm restock-btn" data-sku="${escapeHtml(
+                      product.id
+                    )}" title="Reponer 5 unidades">+5</button>
+                  </div>
+                </td>
               </tr>
             `;
           })
           .join('');
+
+        cardsView.innerHTML = filtered
+          .map((product) => {
+            const badge = getStockBadge(product.stock);
+            const canSell = Number(product.stock) > 0;
+            const sellHtml = canSell
+              ? `<a href="registrar-pedido.html?sku=${encodeURIComponent(
+                  product.id
+                )}" class="btn btn-primary btn-sm">Vender</a>`
+              : `<span class="badge badge-danger">Agotado</span>`;
+
+            return `
+              <article class="product-card">
+                <div>
+                  <div class="product-card-top">
+                    <div class="cat-icon-box" aria-hidden="true">${getCategoryIcon(product.category)}</div>
+                    <span class="badge ${badge.cls}">${badge.label} (${product.stock})</span>
+                  </div>
+                  <div style="margin: 0.75rem 0 0.35rem;">
+                    <span class="sku-code">${escapeHtml(product.id)}</span>
+                    <span class="badge badge-neutral" style="margin-left: 0.3rem;">${escapeHtml(
+                      product.category
+                    )}</span>
+                  </div>
+                  <h3>${escapeHtml(product.name)}</h3>
+                  <p class="card-subtitle">${escapeHtml(product.origin)}</p>
+                </div>
+                <div class="product-card-footer">
+                  <strong style="font-size: 1.15rem;">${formatCurrency(product.price)}</strong>
+                  <div class="product-card-actions">
+                    <button type="button" class="btn btn-secondary btn-sm restock-btn" data-sku="${escapeHtml(
+                      product.id
+                    )}">+5</button>
+                    ${sellHtml}
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join('');
+
+        bindRestockButtons();
       }
 
       filterButtons.forEach((btn) => {
@@ -240,11 +329,21 @@
         });
       });
 
+      viewToggleButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          viewToggleButtons.forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          viewMode = btn.dataset.view;
+          renderProducts();
+        });
+      });
+
       searchInput.addEventListener('input', (event) => {
         searchTerm = event.target.value;
         renderProducts();
       });
 
+      updateProductStats();
       renderProducts();
     </script>
   </body>
