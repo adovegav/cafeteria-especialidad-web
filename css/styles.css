@@ -1,7 +1,4 @@
-/* ==========================================================================
-   Origen & Tueste — Sistema de Diseño (CSS3)
-   Paleta artesanal de cafetería de especialidad y layout responsivo
-   ========================================================================== */
+/* Estilos principales - Origen & Tueste */
 
 :root {
   --bg-cream: #fbf8f3;
@@ -67,9 +64,7 @@ textarea {
   font-size: inherit;
 }
 
-/* ==========================================================================
-   Página de Login (index.html)
-   ========================================================================== */
+/* Página de Login (index.html) */
 
 .login-body {
   min-height: 100vh;
@@ -244,9 +239,7 @@ textarea {
   font-size: 0.8rem;
 }
 
-/* ==========================================================================
-   App Shell (Sidebar + Topbar + Contenido)
-   ========================================================================== */
+/* App Shell (Sidebar + Topbar + Contenido) */
 
 .app-layout {
   display: grid;
@@ -430,9 +423,7 @@ textarea {
   width: 100%;
 }
 
-/* ==========================================================================
-   Botones, Formularios y Controles
-   ========================================================================== */
+/* Botones, Formularios y Controles */
 
 .btn {
   display: inline-flex;
@@ -548,9 +539,7 @@ textarea.form-control {
   border: 1px solid rgba(54, 105, 78, 0.25);
 }
 
-/* ==========================================================================
-   Tarjetas, KPIs y Gráficos CSS
-   ========================================================================== */
+/* Tarjetas, KPIs y Gráficos CSS */
 
 .card {
   background: var(--bg-surface);
@@ -662,9 +651,7 @@ textarea.form-control {
   transition: width 0.5s ease;
 }
 
-/* ==========================================================================
-   Tablas, Badges y Filtros
-   ========================================================================== */
+/* Tablas, Badges y Filtros */
 
 .toolbar {
   display: flex;
@@ -704,8 +691,8 @@ textarea.form-control {
 }
 
 .search-box {
-  min-width: 240px;
-  max-width: 320px;
+  min-width: 280px;
+  max-width: 340px;
   flex: 1;
 }
 
@@ -781,9 +768,7 @@ textarea.form-control {
   color: var(--text-main);
 }
 
-/* ==========================================================================
-   Formularios en 2 Columnas con Tarjeta de Vista Previa / Resumen
-   ========================================================================== */
+/* Formularios en 2 Columnas con Tarjeta de Vista Previa / Resumen */
 
 .form-layout {
   display: grid;
@@ -863,9 +848,7 @@ textarea.form-control {
   color: var(--accent-amber);
 }
 
-/* ==========================================================================
-   Toast y Banner Informativo
-   ========================================================================== */
+/* Toast y Banner Informativo */
 
 .toast {
   position: fixed;
@@ -890,9 +873,7 @@ textarea.form-control {
   transform: translateY(0);
 }
 
-/* ==========================================================================
-   Responsividad
-   ========================================================================== */
+/* Responsividad */
 
 @media (max-width: 1080px) {
   .kpi-grid {
@@ -963,9 +944,7 @@ textarea.form-control {
   }
 }
 
-/* ==========================================================================
-   Mejoras UI: Ilustración Login, Tarjetas de Productos, Stepper y Ticket
-   ========================================================================== */
+/* Mejoras UI: Ilustración Login, Tarjetas de Productos, Stepper y Ticket */
 
 .hero-visual {
   display: inline-flex;
